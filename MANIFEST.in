@@ -1,0 +1,13 @@
+include README.md RELEASING.md VALIDATION.md NOTICE UPSTREAM.json
+include LICENSE COPYING* GCC-RUNTIME-*
+include pyproject.toml setup.py
+graft src
+graft tests
+graft examples
+graft upstream-packaging
+include MCDOCK.md Dockerfile
+global-exclude __pycache__ *.py[cod] .DS_Store
+graft scripts
+graft vendor/autogrid
+include .github/workflows/release.yml
+include .gitattributes

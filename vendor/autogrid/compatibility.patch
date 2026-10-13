@@ -1,0 +1,852 @@
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -40,7 +40,6 @@
+ 
+ autogrid4_SOURCES = main.cpp \
+        bondmanager.cpp \
+-       bhtree.cpp \
+        check_size.cpp \
+        setflags.cpp \
+        ad4_shared/timesys.cc \
+@@ -65,7 +64,6 @@
+        atom_parameter_manager.h \
+        ad4_shared/autoglobal.h \
+        autogrid.h \
+-       bhtree.h \
+        bondmanager.h \
+        ad4_shared/constants.h \
+        default_parameters.h \
+--- a/ad4_shared/constants.h
++++ b/ad4_shared/constants.h
+@@ -148,16 +148,16 @@
+ #ifdef USE_8A_NBCUTOFF
+ #define NBC         8.00      /* Hard Non-bonded cutoff for internal energy tables (Ang.) */ 
+ #define SOFTNBC     8.00      /* Default non-bonded cutoff for internal energy calc */ 
+-#define A_DIV     128      /* Resolution of 1-D pairwise distance look-up table. (/Ang) */
++#define A_DIV     100.00      /* Resolution of 1-D pairwise distance look-up table. (/Ang) */
+ 
+ #else
+ /*#define NBC       128.00 */     /* Hard Non-bonded cutoff for internal energy tables (Ang.) */ 
+ #define NBC       16.00      /* Hard Non-bonded cutoff for internal energy tables (Ang.) */ 
+ #define SOFTNBC     16.00      /* Default non-bonded cutoff for internal energy calc */ 
+-#define A_DIV     128      /* Resolution of 1-D pairwise distance look-up table. (/Ang) */
++#define A_DIV     100.00      /* Resolution of 1-D pairwise distance look-up table. (/Ang) */
+ #endif
+ 
+-#define NEINT    ((int)(NBC*A_DIV)) /* Number of values in internal energy table */
++#define NEINT    2048 /* Number of values in internal energy table */
+ 
+ #define NBC2     (NBC*NBC)    /* NBC^2, units: Angstrom^2 */
+ #define NEINT_1 (NEINT - 1)   /* index of last entry in internal energy table */
+@@ -168,7 +168,7 @@
+ 
+ 
+ #define DIELCUTOFF	64.00	/* Dielectric and desolvation cutoff distance */
+-#define NDIEL ((int)(DIELCUTOFF*A_DIV))    /* Number of dielectric and desolvation values in lookup table.
++#define NDIEL 16384    /* Number of dielectric and desolvation values in lookup table.
+                                  NDIEL is bigger than NEINT because electrostatic interactions are much
+                                  longer-range than van der Waals interactions. */
+ #define NDIEL_1 (NDIEL - 1)   /* The last valid index in dielectric and desolv lookup tables */
+--- a/ad4_shared/typedefs.h
++++ b/ad4_shared/typedefs.h
+@@ -79,7 +79,7 @@
+ //
+ // the 1-D e_vdW_Hb internal energy table type - this table can range into gigabytes
+ //  when MAX_ATOM_TYPES is large and the 8-Angstrom NB cutoff is not used.
+-typedef float ETableType; // for_evdW_Hb
++typedef double ETableType; // for_evdW_Hb
+ 
+ 
+ #ifdef USE_VELOCITY_ENGINE
+--- a/configure.ac
++++ b/configure.ac
+@@ -10,7 +10,7 @@
+ # indicating when the "autoreconf" was most recently run.
+ # This date is also inserted into PACKAGE_VERSION and PACKAGE_STRING
+ # AC_INIT([autogrid],[m4_translit(m4_esyscmd(date +4.2.7.x.%Y-%m-%d),m4_newline)],[autodock@scripps.edu])
+-AC_INIT([autogrid], [4.2.8], [autodock@scripps.edu])
++AC_INIT([autogrid], [4.2.9+caddforge.1], [autodock@scripps.edu])
+ AC_CONFIG_SRCDIR([atom_parameter_manager.cpp])
+ #AC_CONFIG_HEADER([config.h])
+ 
+--- a/main.cpp
++++ b/main.cpp
+@@ -76,7 +76,9 @@
+ #include "timesyshms.h"
+ 
+ // M Sanner 2015 add bhtree to speed up calculation using spatial hashing
++#ifdef USE_BHTREE
+ #include "bhtree.h"
++#endif
+ 
+ extern Real idct;
+ 
+@@ -126,6 +128,15 @@
+                     dc[Y] >= -(limit) && \
+                     (dc[Z] = (a)[Z] - (b)[Z]) <= (limit) && \
+                     dc[Z] >= -(limit)  , ((d = vect3len(dc)) <=(limit)))
++
++// Preserve the distance precision of the previously bundled executable.
++// This direct scan does not use the optional BH-tree implementation.
++static float caddforge_squared_neighbor_distance(const double atom[XYZ], const double point[XYZ]) {
++    const float dx = static_cast<float>(atom[X]) - static_cast<float>(point[X]);
++    const float dy = static_cast<float>(atom[Y]) - static_cast<float>(point[Y]);
++    const float dz = static_cast<float>(atom[Z]) - static_cast<float>(point[Z]);
++    return dx*dx + dy*dy + dz*dz;
++}
+ 
+ // print_error() is used with error_level where
+ // error_level is defined in autogrid.h
+@@ -2275,6 +2286,9 @@
+      et.sol_fn[indx_r] = AD4.coeff_desolv * exp(-sq(r)/(2.*sq(sigma)));
+ }
+ 
++// CADDForge modification (2026-10-12): restore GPL-licensed bond vectors from
++// AutoGrid commit c3d5eafe08e53c59d4479f9338b6e769e8ccdbb2 for legacy map compatibility.
++{ double rd2, inv_rd; int ib; char warned;
+ /**************************************************
+  * Loop over all RECEPTOR atoms to
+  * calculate bond vectors for directional H-bonds
+@@ -2292,155 +2306,106 @@
+ nonHB_sulphur = get_rec_index("S");
+ 
+ 
+-
+-(void) fflush(logFile);
+ if (not use_vina_potential){
+ /********************************************
+  * Start bond vector loop
+  ********************************************/
+-if(disorder_h) for (int ia=0; ia<num_receptor_atoms; ia++) {  
+-    disorder[ia] = FALSE; 
+-}
++int i1=0, i2=0, i3=0;
+ for (int ia=0; ia<num_receptor_atoms; ia++) {  /*** ia = i_receptor_atom_a ***/
+-    bool warned = false;
++    double d[XYZ], dc[XYZ];
++    disorder[ia] = FALSE;  /* initialize disorder flag. */
++    warned = 'F';
+     /*
+      * Set scan limits looking for bonded atoms
+      */
+     int from = max(ia-20, 0);
+     int to   = min(ia + 20, num_receptor_atoms-1);
+-    fflush(logFile);
+ 
+     /*
+-     * We consider three cases for atom 'ia':
+-     *   1. hbond[ia] == 2 ; D1 hydrogen bond donor
+-     *   2. hbond[ia] == 5 ; A2 oxygen
+-     *   3. hbond[ia] == 4 ; A1 directional nitrogen acceptor
++     * If 'ia' is a hydrogen atom, it could be a
++     * RECEPTOR hydrogen-BOND DONOR,
+      */
+     /*8:CHANGE HERE: fix the atom_type vs atom_types problem in following*/
+     if ((int)hbond[ia] == 2) { /*D1 hydrogen bond donor*/
+ 
+-        /*
+-         * Case 1. If 'ia' is a hydrogen atom, it could be a
+-         * RECEPTOR hydrogen-BOND DONOR.
+-         * Search (index ib) for nearby atoms of any type, 
+-         *  set rexp[ia] according to ib atom type,
+-	 *  set rvector[ia] to the normalized bond vector,
+-	 *  do not set rvector2[ia] to anything,
+-         *  add bond between ia and ib.
+-         * Note by MP 2018-11, the original code exited (break) the ib
+-         *  search after finding the first nearby atom.  
+-         * I am unsure of what the behavior should be. 
+-         */
+-
+         for ( int ib = from; ib <= to; ib++) if (ib != ia) { /* ib = i_receptor_atom_b */
+                 /*
+-                 * =>  NH-> or OH-> or SH-> ...
++                 * =>  NH-> or OH->
+                  */
+                 /*if ((atom_type[ib] == nitrogen) || (atom_type[ib]==nonHB_nitrogen) ||(atom_type[ib] == oxygen)||(atom_type[ib] == sulphur)||(atom_type[ib]==nonHB_sulphur)) {*/
+         
+                     /*
+-                     * Calculate the N-H or O-H bond distance, rd,
++                     * Calculate the square of the N-H or O-H bond distance, rd2,
+                      *                            ib-ia  ib-ia
+                      */
+-                double d[XYZ], rd;
+-		if ( distance_le ( coord[ia], coord[ib], 1.378, d, rd)) {
+-                    //if (rd2 < sq(1.378))  /*INCREASED for H-S bonds*/
++                    for (int i = 0;  i < XYZ;  i++) {
++                        d[i] = coord[ia][i] - coord[ib][i];
++                    }
++                    rd2 = sq( d[X] ) + sq( d[Y] ) + sq( d[Z]);
+                     /*
+                      * If ia & ib are less than 1.3 A apart -- they are covalently bonded,
+                      */
+-                        /*
+-                         * Normalize the vector from ib to ia, N->H or O->H...
+-			 * (AG 4.2.6 had rvector[ia]=coord[ia]-coord[ib]  MP)
+-                         */
+-			for (int i=0; i<XYZ; i++) rvector[ia][i] = d[i];
+-			rd = vect_normalize ( rvector[ia]);
+-                        if (rd == 0.) {
++                    if (rd2 < sq(1.378)) { /*INCREASED for H-S bonds*/
++                        if (rd2 < APPROX_ZERO) {
++                            if (rd2 == 0.) {
+                                 (void) sprintf ( message, "While calculating an H-O or H-N bond vector...\nAttempt to divide by zero was just prevented.\nAre the coordinates of atoms %d and %d the same?\n\n", ia + 1, ib + 1);
+                                 print_error( logFile, WARNING, message );
+                             }
+-
+-			/* Handle N-H, O-H, S-H bonds */
+-
++                            rd2 = APPROX_ZERO;
++                        }
++                        inv_rd = 1./sqrt(rd2);
+                         /*
+                          * N-H: Set exponent rexp to 2 for m/m H-atom,
+                          */
+-                        if (atom_type[ib] == nitrogen) {
+-                            rexp[ia] = 2;
+-                            if (disorder_h) {
+-			/*DEBUG*/ fprintf(logFile, "N-H bond ia %d[type %d %2s] to ib %d[type %d %2s]\n", 
+-			  ia+1, atom_type[ia], receptor_types[atom_type[ia]],
+-			  ib+1, atom_type[ib], receptor_types[atom_type[ib]]);
+-			    }
+-                        }
++                        /*if (atom_type[ib] == nitrogen) rexp[ia] = 2;*/
++                        if ((atom_type[ib] != oxygen)&&(atom_type[ib] != sulphur)) rexp[ia] = 2;
+ 
+                         /*
+-                         * O-H, S-H: Set exponent rexp to 4 for m/m H-atom,
++                         * O-H: Set exponent rexp to 4 for m/m H-atom,
+                          * and flag disordered hydroxyls
+                          */
+-                        else if ((atom_type[ib] == oxygen)||(atom_type[ib] == sulphur)) {
++                        if ((atom_type[ib] == oxygen)||(atom_type[ib] == sulphur)) {
+                             rexp[ia] = 4;
+-                            if (disorder_h) {
+-			/*DEBUG*/ fprintf(logFile, "O-H or S-H bond ia %d[type %d %2s] to ib %d[type %d %2s]\n", 
+-			ia+1, atom_type[ia], receptor_types[atom_type[ia]],
+-			  ib+1, atom_type[ib], receptor_types[atom_type[ib]]); 
+-			    }
++                            if (disorder_h) disorder[ia] = TRUE;
+                         }
+-
+                         /*
+-                         * Other atoms: Set exponent rexp to 2 for m/m H-atom
++                         * Normalize the vector from ib to ia, N->H or O->H...
+                          */
+-                        else rexp[ia] = 2;
+-
+-			/*
+-			 * Add a bond between ia and ib (added 2018-11)
+-			 *  see bondmanager.cpp
+-		  	 */
+-		        if (disorder_h) {
+-			   /*DEBUG*/ fprintf(logFile, 
+-			"  DEBUG adding bond (atom ia %2d[type %d %2s]to atom ib %2d[type %d %2s] dist=%5.2f)\n", 
+-			   ia+1, atom_type[ia], receptor_types[atom_type[ia]], 
+-		           ib+1, atom_type[ib], receptor_types[atom_type[ib]], 
+-				xyzxyzdist( coord[ia], coord[ib]));
+-			   rc= addbond (ia, ib, nbonds, bonded, outlev, logFile);
+-			   if (rc) print_error (logFile, FATAL_ERROR, "could not add bond");
+-			}
+-
++                        for (int i = 0;  i < XYZ;  i++) {
++                            rvector[ia][i] = d[i] * inv_rd;
++                        }
+                         /*
+-                         * First O-H/N-H H-bond-donor found; Go on to next atom 'ia',
++                         * First O-H/N-H H-bond-donor found; Go on to next atom,
+                          */
+-                       // break; // MP TODO 2018-11 removed, see note above
++                        break;
+                     } /* Found covalent bond. */
+                 /*}  Found NH or OH in receptor. */
+-        } /* Finished 'ib' scanning for the NH or OH in receptor. */
++        } /* Finished scanning for the NH or OH in receptor. */
++
++    /*
++     * If 'ia' is an Oxygen atom, it could be a
++     * RECEPTOR H_BOND ACCEPTOR,
++     */
+ 
+     } else if (hbond[ia] == 5) { /*A2*/
+-    /*
+-     * Case 2: If 'ia' is an Oxygen atom, it could be a
+-     * RECEPTOR H_BOND ACCEPTOR,
+-     * Search (index ib) for up to two nearby atoms of any type, 
+-     *  with 'nearby' cutoff determined by ib atom type
+-     *    (hydrogen, nonHB_hydrogen or not).
+-     *  Set rvector[ia] according to the ib atoms' types.
+-     *  Set rvector2[ia] to cross products
+-     */
+-
+         /*
++         * Scan from at most, (ia-20)th m/m atom, or ia-th (if ia<20)
++         *        to (ia + 5)th m/m-atom
+          * determine number of atoms bonded to the oxygen
+-         * Note by MP 2018-11: up to two: saved into 'i1' and 'i2'.
+-         *   Any beyond the second will generate a warning
+-         *   and be disregarded.
+          */
+         int nbond = 0;
+-	int i1, i2;
+-        for (int ib = from; ib <= to; ib++) if ( ib != ia ) {
+-                double dc[XYZ], rd;
+-		if ( distance_le ( coord[ia], coord[ib], 
+-		  (atom_type[ib] == hydrogen)||(atom_type[ib]==nonHB_hydrogen)?1.3:1.9,
+-		   dc, rd)) {
+-                //if (((rd2 < sq(1.9)) && ((atom_type[ib] != hydrogen)&&(atom_type[ib]!=nonHB_hydrogen))) ||
+-                    //((rd2 < sq(1.3)) && ((atom_type[ib] == hydrogen)||(atom_type[ib]==nonHB_hydrogen)))) 
++        for ( ib = from; ib <= to; ib++) if ( ib != ia ) {
++                float rd2 = 0.;
++
++                for (int i = 0;  i < XYZ;  i++) {
++                    dc[i] = coord[ia][i] - coord[ib][i];
++                    rd2 += sq( dc[i]);
++                }
++
++                if (((rd2 < sq(1.9)) && ((atom_type[ib] != hydrogen)&&(atom_type[ib]!=nonHB_hydrogen))) ||
++                    ((rd2 < sq(1.3)) && ((atom_type[ib] == hydrogen)||(atom_type[ib]==nonHB_hydrogen)))) {
+                     if (nbond == 2) {
+-                        (void) sprintf( message, "Found an H-bonding O atom with three bonded atoms, atom serial number %d\n", ia + 1);
++                        (void) sprintf( message, "Found an H-bonding atom with three bonded atoms, atom serial number %d\n", ia + 1);
+                         print_error( logFile, WARNING, message );
+                     }
+                     else if (nbond == 1) {
+@@ -2465,109 +2430,131 @@
+ 
+         if (nbond == 1) {
+ 
+-            /* calculate normalized carbonyl bond vector rvector[ia][] = coord[O]-coord[C]
+-		and sometimes cross product rvector2[ia] */
+-
+-	    double rd = vect_sub_normalize ( rvector[ia], coord[ia], coord[i1]); // rvector= ia-i1 as in AG 4.2.6 (MP)
+-            if (rd < APPROX_ZERO) {
+-                if ((rd == 0.) && !warned) {
++            /* calculate normalized carbonyl bond vector rvector[ia][] */
++
++            float rd2 = 0.;
++            for (int i = 0;  i < XYZ;  i++) {
++                rvector[ia][i] = coord[ia][i]-coord[i1][i];
++                rd2 += sq(rvector[ia][i]);
++            }
++            if (rd2 < APPROX_ZERO) {
++                if ((rd2 == 0.) && (warned == 'F')) {
+                     (void) sprintf ( message, "At receptor carbonyl oxygen i1:\nAttempt to divide by zero was just prevented.\nAre the coordinates of atoms %d and %d the same?\n\n", ia + 1, i1 + 1);
+                     print_error( logFile, WARNING, message );
+-                    warned = true;
+-                }
++                    warned = 'T';
++                }
++                rd2 = APPROX_ZERO;
++            }
++            inv_rd = 1./sqrt(rd2);
++            for (int i = 0;  i < XYZ;  i++) {
++                rvector[ia][i] *= inv_rd;
+             }
+ 
+             /* find a second atom (i2) bonded to carbonyl carbon (i1) */
+             for ( i2 = from; i2 <= to; i2++) if (i2 != i1 && i2 != ia) {
+-		    double rdcx, d[XYZ];
+-                        // d[i] = coord[i1][i] - coord[i2][i]; 
+-		    if ( distance_le(coord[i1], coord[i2], 
+-			 atom_type[i2] == hydrogen?1.3:1.7, 
+-			 d, rdcx)) {
+-
++                    rd2 = 0.;
++                    for (int i = 0;  i < XYZ;  i++) {
++                        dc[i] = coord[i1][i] - coord[i2][i]; /*NEW*/
++                        rd2 += sq( dc[i]);
++                    }
++                    if ( (atom_type[i2] == hydrogen && rd2 < sq(1.3)) ||
++                         (atom_type[i2] != hydrogen && rd2 < sq(1.7))) {
++
++                        /* found one */
+                         /* d[i] vector from carbon to second atom */
+-                            // d[i] = coord[i2][i]-coord[i1][i];
+-			double rd = vect_normalize ( d );
+-                        if (rd < APPROX_ZERO) {
+-                            if ((rd == 0.) && !warned) {
++                        rd2 = 0.;
++                        for (int i = 0;  i < XYZ;  i++) {
++                            d[i] = coord[i2][i]-coord[i1][i];
++                            rd2 += sq( d[i]);
++                        }
++                        if (rd2 < APPROX_ZERO) {
++                            if ((rd2 == 0.) && (warned == 'F')) {
+                                 (void) sprintf ( message, "At receptor carbonyl oxygen i2:\nAttempt to divide by zero was just prevented.\nAre the coordinates of atoms %d and %d the same?\n\n", i1 + 1, i2 + 1);
+                                 print_error( logFile, WARNING, message );
+-                                warned = true;
++                                warned = 'T';
+                             }
++                            rd2 = APPROX_ZERO;
++                        }
++                        inv_rd = 1./sqrt(rd2);
++                        for (int i = 0;  i < XYZ;  i++) {
++                            d[i] *= inv_rd;
+                         }
+ 
+                         /* C=O cross C-X gives the lone pair plane normal */
+                         rvector2[ia][0] = rvector[ia][1]*d[2] - rvector[ia][2]*d[1];
+                         rvector2[ia][1] = rvector[ia][2]*d[0] - rvector[ia][0]*d[2];
+                         rvector2[ia][2] = rvector[ia][0]*d[1] - rvector[ia][1]*d[0];
+-                        double rd2 = vect_normalize ( rvector2[ia]);
+-
++                        rd2 = 0.;
++                        for (int i = 0;  i < XYZ;  i++) {
++                            rd2 += sq(rvector2[ia][i]);
++                        }
+                         if (rd2 < APPROX_ZERO) {
+-                            if ((rd2 == 0.) && !warned) {
++                            if ((rd2 == 0.) && (warned == 'F')) {
+                                 (void) sprintf ( message, "At receptor carbonyl oxygen C==O cross C-X:\n:Attempt to divide by zero was just prevented.\n\n" );
+                                 print_error( logFile, WARNING, message );
+-                                warned = true;
++                                warned = 'T';
+                             }
++                            rd2 = APPROX_ZERO;
++                        }
++                        inv_rd = 1./sqrt(rd2);
++                        for (int i = 0;  i < XYZ;  i++) {
++                            rvector2[ia][i] *= inv_rd;
+                         }
+                     }
+             }/*i2-loop*/
+         } /* endif nbond==1 */
+ 
+         /* two bonds: Hydroxyl or Ether Oxygen X1-O-X2 */
+-        else if (nbond == 2) {
++        if (nbond == 2) {
+ 
+             /* disordered hydroxyl */
+ 
+             if ( disorder_h && ((atom_type[i1] == hydrogen) || (atom_type[i2] == hydrogen))
+                 && (atom_type[i1] != atom_type[i2]) )  {
+ 
+-		int ib; // Made local by MP 2018-11 to reduce confusion
+-
+-		/* MP note 2018-11 - assert: i1 and i2 are of different types and one is hydrogen HD.
+-		 * The next 2 lines appear to intend to set ib to the one that is a carbon ... if either is
+-		 * However, I don't see why the other might not be (e.g.) nonHB_hydrogen from above
+-		 * or some other non-carbon atom
+-		 */
+                 if ((atom_type[i1] == carbon)||(atom_type[i1] == arom_carbon)) ib = i1;
+-                else if ((atom_type[i2] == carbon)||(atom_type[i2] == arom_carbon)) ib = i2;  // as changed MP 2018-11; second i2 was i1
+-                else {
+-			fprintf(logFile, "WARNING At disordered hydroxyl atom ia %d[hbond code 5][type %d %2s]nbond==2 , ib cannot be set\n", 
+-			ia+1, atom_type[ia], receptor_types[atom_type[ia]]);
+-			ib = i1; // what else to do? MP 
+-			// MP otherwise this leaves ib not set TODO 2018-11
+-		}
+-
+-		fprintf(logFile, 
+-		 "DEBUG At disordered hydroxyl atom ia %d[hbond code 5][type %d %2s]nbond==2 , ib = %d[type %d %2s]\n", 
+-		 ia+1, atom_type[ia], receptor_types[atom_type[ia]],
+-		 ib+1, atom_type[ib], receptor_types[atom_type[ib]]);
+-		/*DEBUG*/ fprintf(logFile, "  DEBUG adding bond (atom ia %d[type %d %2s]to atom ib %d[type %d %2s] dist=%5.2f)\n", 
+-		ia+1, atom_type[ia], receptor_types[atom_type[ia]],
+-		ib+1, atom_type[ib], receptor_types[atom_type[ib]], 
+-		xyzxyzdist( coord[ia], coord[ib]));
+-		rc= addbond (ia, ib, nbonds, bonded, outlev, logFile);
+-		if (rc) print_error (logFile, FATAL_ERROR, "could not add bond");
+-
+-		/* set rvector[ia] = coord[ia] - coord[ib] as in AG 4.2.6 (MP) */
+-		double rd = vect_sub_normalize ( rvector[ia], coord[ia], coord[ib] );
+-                if ((rd == 0.) && (!warned)) {
++                if ((atom_type[i2] == carbon)||(atom_type[i1] == arom_carbon)) ib = i2;
++                disorder[ia] = TRUE;
++                rd2 = 0.;
++                for (int i = 0;  i < XYZ;  i++) {
++                    rvector[ia][i] = coord[ia][i] - coord[ib][i];
++                    rd2 += sq(rvector[ia][i]);
++                }
++                if (rd2 < APPROX_ZERO) {
++                    if ((rd2 == 0.) && (warned == 'F')) {
+                         (void) sprintf ( message, "At disordered hydroxyl:\nAttempt to divide by zero was just prevented.\nAre the coordinates of atoms %d and %d the same?\n\n", ia + 1, ib + 1);
+                         print_error( logFile, WARNING, message );
+-                        warned = true;
+-		}
++                        warned = 'T';
++                    }
++                    rd2 = APPROX_ZERO;
++                }
++                inv_rd = 1./sqrt(rd2);
++                for (int i = 0;  i < XYZ;  i++) {
++                    rvector[ia][i] *= inv_rd;
++                }
+ 
+             } else {
+ 
+                 /* not a disordered hydroxyl */
+                 /* normalized X1 to X2 vector, defines lone pair plane */
+ 
+-		/* rvector2[ia] = coord[i2] - coord[i1] as in AG 4.2.6 (MP) */
+-		double rd = vect_sub_normalize ( rvector2[ia], coord[i2], coord[i1] );
+-                    if ((rd == 0.) && !warned) {
++                rd2 = 0.;
++                for (int i = 0;  i < XYZ;  i++) {
++                    rvector2[ia][i] = coord[i2][i] - coord[i1][i];
++                    rd2 += sq(rvector2[ia][i]);
++                }
++                if (rd2 < APPROX_ZERO) {
++                    if ((rd2 == 0.) && (warned == 'F')) {
+                         (void) sprintf ( message, "At not disordered hydroxyl:\nAttempt to divide by zero was just prevented.\nAre the coordinates of atoms %d and %d the same?\n\n", i1 + 1, i2 + 1);
+                         print_error( logFile, WARNING, message );
+-                        warned = true;
+-                    }
++                        warned = 'T';
++                    }
++                    rd2 = APPROX_ZERO;
++                }
++                inv_rd = 1./sqrt(rd2);
++                for (int i = 0;  i < XYZ;  i++) {
++                    rvector2[ia][i] *= inv_rd;
++                }
+ 
+                 /* vector pointing between the lone pairs:
+                 ** front of the vector is the oxygen atom,
+@@ -2579,163 +2566,155 @@
+                 for (int i = 0;  i < XYZ;  i++) {
+                     rdot += (coord[ia][i] - coord[i1][i]) * rvector2[ia][i] ;
+                 }
++                rd2 = 0.;
+                 for (int i = 0;  i < XYZ;  i++) {
+                     rvector[ia][i] = coord[ia][i] - ( (rdot*rvector2[ia][i]) + coord[i1][i] ) ;
+-                }
+-		rd = vect_normalize ( rvector[ia]);
+-                if ((rd == 0.) && !warned) {
++                    rd2 += sq(rvector[ia][i]);
++                }
++                if (rd2 < APPROX_ZERO) {
++                    if ((rd2 == 0.) && (warned == 'F')) {
+                         (void) sprintf ( message, "At disordered hydroxyl lone pair vector:\nAttempt to divide by zero was just prevented.\n\n" );
+                         print_error( logFile, WARNING, message );
+-                        warned = true;
++                        warned = 'T';
++                    }
++                    rd2 = APPROX_ZERO;
++                }
++                inv_rd = 1./sqrt(rd2);
++                for (int i = 0;  i < XYZ;  i++) {
++                    rvector[ia][i] *= inv_rd;
+                 }
+ 
+             } /* end disordered hydroxyl */
+ 
+         }  /* end two bonds to Oxygen */
+-
++        /* NEW Directional N Acceptor */
+     } else if (hbond[ia] == 4) {/*A1*/
+-        /* Case 3.  Directional N Acceptor */
+-
+-	/*
+-	**  determine number of atoms bonded to the nitrogen, up to three.
+-	**  set rvector of the nitrogen from the mean/midpoint of the three atoms.
+-	**  Vector direction is  coord[N] - coord[X] as in AG 4.2.6 (MP)
+-	**
+-	*/
++/*
++** Scan from at most, (ia-20)th m/m atom, or ia-th (if ia<20)
++**        to (ia+5)th m/m-atom
++** determine number of atoms bonded to the oxygen
++*/
+         int nbond = 0;
+-	int bondi[3]; //  i1, i2, i3 indices - 0 to nbond UNUSED SO FAR
+-	double bondv[3][XYZ]; // unnormalized vector to atom ia from atom i1..i3
+-	double bondl[3]; // length of vector to atom ia from atom i1..i3 UNUSED SO FAR
+-        for (int ib = from; ib <= to; ib++) if ( ib != ia) {
+-
+-		if  (! distance_le ( coord[ia], coord[ib], 
+-		 ((atom_type[ib] == hydrogen)||(atom_type[ib]==nonHB_hydrogen))?1.3:1.7,
+-		  bondv[nbond], bondl[nbond])) continue; // caution, results are set only if test TRUE
+-
+-                //if (((rd < 1.7) && ((atom_type[ib] != hydrogen)&&(atom_type[ib]!=nonHB_hydrogen))) || 
+-                    //((rd < 1.3) && ((atom_type[ib] == hydrogen)||(atom_type[ib]==nonHB_hydrogen)))) 
+-		    bondi[nbond] = ib;
+-                    if (++nbond == 3) break;
++        for ( ib = from; ib <= to; ib++) if ( ib != ia) {
++                float rd2 = 0.;
++
++                for (int i = 0;  i < XYZ;  i++) {
++                    dc[i] = coord[ia][i] - coord[ib][i];
++                    rd2 += sq( dc[i] );
++                }
++
++                /*
++                    for (int i = 0;  i < XYZ;  i++) {
++                        rd2 += sq(coord[ia][i] - coord[ib][i]);
++                    }
++                */
++                if (((rd2 < sq(1.7)) && ((atom_type[ib] != hydrogen)&&(atom_type[ib]!=nonHB_hydrogen))) || 
++                    ((rd2 < sq(1.3)) && ((atom_type[ib] == hydrogen)||(atom_type[ib]==nonHB_hydrogen)))) {
++                    if (nbond == 2) {
++                        nbond = 3;
++                        i3 = ib;
++                    }
++                    else if (nbond == 1) {
++                        nbond = 2;
++                        i2 = ib;
++                    }
++                    else if (nbond == 0) {
++                        nbond = 1;
++                        i1 = ib;
++                    }
++                }
+         } /*ib-loop*/
+ 
+         /* if no bonds, something is wrong */
+ 
+         if (nbond == 0) {
+-            (void) sprintf( message, "Nitrogen atom found with no bonded atoms, atom serial number %d\n",ia+1);
++            (void) sprintf( message, "Nitrogen atom found with no bonded atoms, atom serial number %d\n",ia);
+             print_error( logFile, WARNING, message );
+         }
+ 
+         /* one bond: Azide Nitrogen :N=C-X */
++
++        if (nbond == 1) {
++
++            /* calculate normalized N=C bond vector rvector[ia][] */
++
++            rd2 = 0.;
++            for (int i = 0;  i < XYZ;  i++) {
++                    rvector[ia][i] = coord[ia][i]-coord[i1][i];
++                    rd2 += sq(rvector[ia][i]);
++            }
++            if (rd2 < APPROX_ZERO) {
++                    if ((rd2 == 0.) && (warned == 'F')) {
++                        (void) sprintf ( message, "At azide nitrogen 1 bond:\nAttempt to divide by zero was just prevented.\nAre the coordinates of atoms %d and %d the same?\n\n", ia, i1);
++                        print_error( logFile, WARNING, message );
++                        warned = 'T';
++                    }
++                    rd2 = APPROX_ZERO;
++            }
++            inv_rd = 1./sqrt(rd2);
++            for (int i = 0;  i < XYZ;  i++) {
++                    rvector[ia][i] *= inv_rd;
++            }
++        } /* endif nbond==1 */
++
+         /* two bonds: X1-N=X2 */
++        if (nbond == 2) {
++                /* normalized vector from Nitrogen to midpoint between X1 and X2 */
++
++                rd2 = 0.;
++                for (int i = 0;  i < XYZ;  i++) {
++                    rvector[ia][i] = coord[ia][i]-(coord[i2][i]+coord[i1][i])/2.;
++                    rd2 += sq(rvector[ia][i]);
++                }
++                if (rd2 < APPROX_ZERO) {
++                    if ((rd2 == 0.) && (warned == 'F')) {
++                        (void) sprintf ( message, "At azide nitrogen 2 bonds:\nAttempt to divide by zero was just prevented.\nAre the coordinates of atoms %d and %d the same?\n\n", ia, ib);
++                        print_error( logFile, WARNING, message );
++                        warned = 'T';
++                    }
++                    rd2 = APPROX_ZERO;
++                }
++                inv_rd = 1./sqrt(rd2);
++                for (int i = 0;  i < XYZ;  i++) {
++                    rvector[ia][i] *= inv_rd;
++                }
++
++        }  /* end two bonds for nitrogen*/
++
+         /* three bonds: X1,X2,X3 */
+-	/* In any case, set rvector[ia] : normalized vector from the midpoint (mean) 
+-         *  of the 1,2,or 3  bonded atoms to the central N atom ia 
+-	 */
+-	double meanvect[3]; bzero(meanvect, sizeof meanvect); 
+-
+-        for (int b=0; b<nbond; b++) for (int i = 0;  i < XYZ;  i++) {
+-		    meanvect[i] += (bondv[b][i])/nbond;
+-	    }
+-	
+-
+-// MP TODO I think this should be just the meanvect, normalized 2018-11-15 @@2019416
+-	/* compute rvector[ia] and normalize it if possible */
+-	   /* rvector[ia][i] = norm(coord[ia][i]-meanvect[i]);*/
+-	    {  /* local storage for simlicity */
+-	    //@@20190416 double rd = vect_sub_normalize ( rvector[ia], coord[ia], meanvect );
+-	    double rd =  vect_normalize(meanvect);
+-	    for (int i=0;i<XYZ;i++) rvector[ia][i] = -1 * meanvect[i]; // AG 4.2.6 has rvector[N] = coord[N]-coord[others] (MP 2019)
+-	    if ((rd == 0.) && (!warned)) {
+-		(void) sprintf ( message, "At atom %d N with %d bond%s:\nAttempt to divide by zero was just prevented.\nAre atoms %d and its bonded atoms co-planar?\n\n", 
+-		ia+1, nbond, plural(nbond), ia+1); 
+-		print_error( logFile, WARNING, message );
+-		warned = true;
+-	    }
+-	  } /* local storage */
+-
+-	 /* end else case for directional N Acceptor */
++        if (nbond == 3) {
++                /* normalized vector from Nitrogen to midpoint between X1, X2, and X3 */
++
++                rd2 = 0.;
++                for (int i = 0;  i < XYZ;  i++) {
++                    rvector[ia][i] = coord[ia][i]-(coord[i1][i]+coord[i2][i]+coord[i3][i])/3.;
++                    rd2 += sq(rvector[ia][i]);
++                }
++                if (rd2 < APPROX_ZERO) {
++                    if ((rd2 == 0.) && (warned == 'F')) {
++                        (void) sprintf ( message, "At azide nitrogen 3 bonds:\nAttempt to divide by zero was just prevented.\nAre the coordinates of atoms %d and %d the same?\n\n", ia, ib);
++                        print_error( logFile, WARNING, message );
++                        warned = 'T';
++                    }
++                    rd2 = APPROX_ZERO;
++                }
++                inv_rd = 1./sqrt(rd2);
++                for (int i = 0;  i < XYZ;  i++) {
++                    rvector[ia][i] *= inv_rd;
++                }
++
++        }  /* end three bonds for Nitrogen */
++    /* endNEW directional N Acceptor */
+     } /* end test for atom type */
+ 
+-} /* Do Next receptor atom ia ... */
++} /* Do Next receptor atom... */
+ 
+ /********************************************
+  * End bond vector loop
+  ********************************************/
+ } /* not use_vina_potential*/
+ 
+-/* optionally report for all atoms rexp[] rvector[] and rvector2[] if non-empty */
+-if (outlev>LOGRUNV) {
+-	(void) fprintf( logFile, "\nTable of non-zero rexp[], rvector[], and rvector2[] (* is too long or short)\n");
+-	for (int ia=0; ia<num_receptor_atoms; ia++) {  /*** ia = i_receptor_atom_a ***/
+-		for (int d=0;d<XYZ;d++) if (rexp[ia]!=0 || rvector[ia][d]!=0 || rvector2[ia][d]!=0 ) {
+-			fprintf(logFile, "  Atom %3d[type %d %2s] rexp = %d rvector[] = %6.3f %6.3f %6.3f %s rvector2[] = %6.3f %6.3f %6.3f %s\n",
+-				ia+1, atom_type[ia], receptor_types[atom_type[ia]],  rexp[ia],
+-				rvector[ia][X], rvector[ia][Y], rvector[ia][Z], ((fabs(1-vect3len(rvector[ia]))>0.005)?"*":" "),
+-				rvector2[ia][X], rvector2[ia][Y], rvector2[ia][Z], ((fabs(1-vect3len(rvector2[ia]))>0.005)?"*":" ") );
+-			break;
+-
+-		}
+-	}
+-}
+-
+-/* optionally set disorder[] state for all atoms. 
+- * Designed 2018-11 by Stefano Forli, coded by MPique
+- */
+-if (disorder_h) {
+-    int hcountstat[num_receptor_atoms]; /* for disorder table printing only */
+-
+-    fprintf(logFile, "\nSetting list of disordered atom groups.\n");
+-    for (int ia=0; ia<num_receptor_atoms; ia++) {
+-	int hcount=0;
+-	/* if ia has a specific type and number of bonded HYDROGENS, mark it (and its
+-	 *  hydrogens) as disordered.
+-	 * At the moment, if it has OTHER bonded atoms (nbonds!=hcount), NO disorder.
+-	 */
+-	for (int b=0;b<AG_MAX_NBONDS&&b<nbonds[ia];b++) {
+-		int ba=bonded[ia][b];
+-		if ( atom_type[ba] == hydrogen) hcount++;
+-		else if(atom_type[ia]!=hydrogen) {
+-			fprintf(logFile, 
+-			"WARNING Atom %d[type %d %2s][hbond %d %2s][nbonds %d] includes bond to a non-hydrogen atom %d[type %d %2s][hbond %d %2s][ nbonds %d]\n", 
+-			   ia+1, atom_type[ia], receptor_types[atom_type[ia]], hbond[ia], hbtname[min(7,hbond[ia])], nbonds[ia],
+-			   ba+1, atom_type[ba], receptor_types[atom_type[ba]], hbond[ba], hbtname[min(7,hbond[ba])], nbonds[ba]);
+-			}
+-		}
+-	hcountstat[ia] = hcount;
+-	
+-	if ( 
+-	   (atom_type[ia] == nitrogen && hcount == 2) ||
+-	   (atom_type[ia] == nonHB_nitrogen && hcount == 3) ||
+-	   (atom_type[ia] == oxygen && hcount == 1) ||
+-	   (atom_type[ia] == sulphur && hcount == 1) ) {
+-		fprintf(logFile, "  Setting atom %2d [atom_type %d %2s] [hbond %d %2s] [ nbonds %d] to disordered\n", 
+-		   ia+1, atom_type[ia], receptor_types[atom_type[ia]],
+-		    hbond[ia], hbtname[min(7,hbond[ia])], nbonds[ia]); 
+-		disorder[ia] = true;
+-		for (int b=0;b<AG_MAX_NBONDS&&b<nbonds[ia];b++) {
+-			int ba=bonded[ia][b];
+-			if (atom_type[ba] == hydrogen) {
+-		          fprintf(logFile, "    Setting hydrogen atom %2d [atom_type %d %2s] [nbonds %d] to disordered\n", 
+-		           ba+1, atom_type[ba], receptor_types[atom_type[ba]], nbonds[ba]);
+-				disorder[ba] = true;
+-			}
+-		}
+-	}
+-
+-
+-   }
+-	/* second loop just to print the final table */
+-    fprintf(logFile, "\n\n Table of disorder values:\n");
+-    for (int ia=0; ia<num_receptor_atoms; ia++) {
+-	fprintf(logFile, "Atom %3d [atom_type %d %2s] [hbond %d %2s] [nbonds %d] [#bonded-hydrogens %d] %sordered\n", 
+-	  ia+1, atom_type[ia], receptor_types[atom_type[ia]], 
+-	  hbond[ia], hbtname[min(7,hbond[ia])], nbonds[ia], hcountstat[ia],
+-		disorder[ia] ? "<-- dis" : "");
+-	}
+-    fprintf(logFile, "\nFinished setting list of disordered atom groups.\n");
+-} // end if disorder_h option
+-
+-
++}
+ (void) fprintf( logFile, "Beginning grid calculations.\n");
+ (void) fprintf( logFile, "\nCalculating %d grid%s over %d element%s, around %d receptor atom%s.\n\n",
+ num_maps+num_distance_maps, plural(num_maps+num_distance_maps),
+@@ -2890,6 +2869,18 @@
+ //  write floating grid map as collision distance
+ //  write constriction grid map as count of atoms within constriction_distance_cutoff
+ 	    bool is_collision = FALSE;
++#ifndef USE_BHTREE
++            if ((!map_receptor_interior) && (elecPE >= 0 || floating_grid)) {
++                for (int atom = 0; atom < num_receptor_atoms; ++atom) {
++                    if (caddforge_squared_neighbor_distance(coord[atom], c) <= BH_collision_dist*BH_collision_dist) {
++                        is_collision = TRUE;
++                        if (elecPE >= 0) gridmap[elecPE].energy[mapi] = 0;
++                        if (floating_grid) r_min[mapi] = BH_collision_dist;
++                        break;
++                    }
++                }
++            }
++#endif
+ #ifdef USE_BHTREE
+ 	    
+ 	     if (constriction_grid) {
+@@ -2935,7 +2926,7 @@
+ 	     *  Performed only if electrostatic or floating maps are requested,
+ 	     *  or a constriction_grid is requested and USE_BHTREE isn't defined,
+ 	     *  and the grid point is not in collision with any receptor atom.
+-             *  Note that 'is_collision' is always false if USE_BHTREE isn't defined.
++             *  CADDForge preserves collision handling without the BH-tree implementation.
+              */
+             if( (!is_collision) && (elecPE>=0 || floating_grid 
+ #ifndef USE_BHTREE
+@@ -3038,7 +3029,9 @@
+                     d[i]  = coord[ia][i] - c[i];
+                 }
+ #ifndef USE_BHTREE
+-                double r = hypotenuse( d[X], d[Y], d[Z]);
++                const float neighbor_squared = caddforge_squared_neighbor_distance(coord[ia], c);
++                if (neighbor_squared > NBC*NBC) continue;
++                double r = static_cast<float>(sqrt(static_cast<double>(neighbor_squared)));
+ #endif
+                 /*
+                  * If distance from grid point to atom ia is too large,
+--- a/meson.build
++++ b/meson.build
+@@ -1,5 +1,5 @@
+ project('autogrid', 'cpp',
+-    version: '4.2.8',
++    version: '4.2.9+caddforge.1',
+     default_options: ['cpp_std=c++11', 'buildtype=release']
+ )
+ 
+@@ -33,7 +33,6 @@
+ sources = files(
+     'main.cpp' ,
+     'bondmanager.cpp' ,
+-    'bhtree.cpp' ,
+     'check_size.cpp' ,
+     'setflags.cpp' ,
+     'ad4_shared/timesys.cc' ,
+@@ -57,7 +56,6 @@
+     'atom_parameter_manager.h' ,
+     'ad4_shared/autoglobal.h' ,
+     'autogrid.h' ,
+-    'bhtree.h' ,
+     'bondmanager.h' ,
+     'ad4_shared/constants.h' ,
+     'distdepdiel.h' ,

@@ -1,0 +1,622 @@
+{
+  "repository": "https://github.com/dptech-corp/Uni-Dock",
+  "ref": "1.1.3",
+  "commit": "caf3161b28f7ceb5aa3b13bc98a505cb76a39db3",
+  "subdirectory": "unidock_tools",
+  "distribution": "caddforge-unidock-tools",
+  "version": "1.1.3",
+  "import_package": "unidock_tools",
+  "upstream_package_version": "0.0.1",
+  "changed_upstream_files": [
+    "README.md",
+    "pyproject.toml"
+  ],
+  "runtime_files": {
+    "src/unidock_tools/__init__.py": {
+      "sha256": "ba5309dd7a096120fe05ba713f7a75a696f2eefc42845ff92acf7cff78398566",
+      "executable": false
+    },
+    "src/unidock_tools/application/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executable": false
+    },
+    "src/unidock_tools/application/base.py": {
+      "sha256": "f53121848785e8b7759bfd51d13bf166933c6a9ac89d273432baf8472df11ea3",
+      "executable": false
+    },
+    "src/unidock_tools/application/ligandprep.py": {
+      "sha256": "85ce5234998f789f290395046d1f55a5ecbb420a070320b876870c2ed965d63a",
+      "executable": false
+    },
+    "src/unidock_tools/application/mcdock.py": {
+      "sha256": "125e764242331fb1dd64858534ffb7fa0aaeb5dc337772d1ccc9ed9531f1cda8",
+      "executable": false
+    },
+    "src/unidock_tools/application/proteinprep.py": {
+      "sha256": "1218369f53c16247238df3d33fd610d96d3fc5800d81627bdb106c7edca88da7",
+      "executable": false
+    },
+    "src/unidock_tools/application/unidock_pipeline.py": {
+      "sha256": "b42598e50b9308c9a3f2b8349690725fd727d3c8ca410186c6d2341f15f63dff",
+      "executable": false
+    },
+    "src/unidock_tools/main.py": {
+      "sha256": "4c5a8a073d709c67239310a6af0cddec5bcff60ff73ceac68d7231cacfb37deb",
+      "executable": false
+    },
+    "src/unidock_tools/modules/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executable": false
+    },
+    "src/unidock_tools/modules/confgen/__init__.py": {
+      "sha256": "d0c85847bebdca31fc657040960d4a51426432f12517733ca9d2366719366bc1",
+      "executable": false
+    },
+    "src/unidock_tools/modules/confgen/base.py": {
+      "sha256": "d08a4d178af3567165077d7c278cba07c55d3abbc1a440811dc75d42ecd87848",
+      "executable": false
+    },
+    "src/unidock_tools/modules/confgen/cdpkit.py": {
+      "sha256": "3a27b113ad87c36a4ac0122f617ea88412f0f888f677ac25ddb878be6fc68e63",
+      "executable": false
+    },
+    "src/unidock_tools/modules/confgen/confgen.py": {
+      "sha256": "8cd39a518f868118058b001d7bde10ffbe7d301d36bfed6613bc0081c34e9114",
+      "executable": false
+    },
+    "src/unidock_tools/modules/confgen/obabel.py": {
+      "sha256": "1339b8a06113bb5435a322d0202b851ec64bfc546b191a19ff018df9ecdb1faa",
+      "executable": false
+    },
+    "src/unidock_tools/modules/docking/__init__.py": {
+      "sha256": "2acd8d8de5b29ad9ad1dcdb0eaaa2cf7382fb5692363824f45f924675c8735ce",
+      "executable": false
+    },
+    "src/unidock_tools/modules/docking/metric.py": {
+      "sha256": "b21b5d1503b7b38495bdd003922cadec39551c4dbdf799ea3dd5c55a2d66a132",
+      "executable": false
+    },
+    "src/unidock_tools/modules/docking/unidock.py": {
+      "sha256": "06e64bc414225ec698375ab1b088fd269dbf83f0eebadf17ff6534b3e098b3a9",
+      "executable": false
+    },
+    "src/unidock_tools/modules/ligand_prep/__init__.py": {
+      "sha256": "63c8defc8c8f9f3b1df4e9f72c787494bc0fbc8af9fcc714461d92829d99e4ae",
+      "executable": false
+    },
+    "src/unidock_tools/modules/ligand_prep/torsion_tree.py": {
+      "sha256": "d321f5a124ffbe6675ab86072d7b1ac1c9b821e089d804e74486b3d398d06853",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/__init__.py": {
+      "sha256": "781cb42b953f6dd5a3a52beb7ed6103ef919b55174a314aaf4265daeca56d7a1",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_preprocessor_runner.py": {
+      "sha256": "cc6cc0e4df0a0e06677aebef6781baaf400be26625afb338da2a2e0e5dd6b2c0",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_standardization/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_standardization/receptor_pdb_reader.py": {
+      "sha256": "ad911595caaad601517841f74a6a49ded2c1927aef2942d94ef69f0a65cf3752",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_standardization/templates/tleap_protein_template.in": {
+      "sha256": "cba0af5a94c1d87e822f1d4bf9ccce2dbaaf7a78093bb1e56d96f53582217dac",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/amino_acid_atom_types.py": {
+      "sha256": "dabe6bbe38cd97075f60d7227d137f03f69ba669f8d9ff2f93a44a26986a0d47",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/atom_type.py": {
+      "sha256": "cced471300f16d10f0b9ab15e5078b91754f772fc33ded0ac8c59c6955809c0c",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/bin/autogrid4": {
+      "sha256": "219b8578350f83339781ca3dfac2a13344c99f1cf101e084b69ced9432a346ef",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/data/AD4.1_bound.dat": {
+      "sha256": "c015836502952422ccee4bfb2cfbda9e6d63297b5ea858a4736ab81d79174dbe",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/docking_grids_generator.py": {
+      "sha256": "ef8504e5137669d69383e4c9a1b66fd8107866b10316e8db8cb5addd1948ba8c",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/grid_parameter_file_generator.py": {
+      "sha256": "0f5d032a08176786a9ce4057d48b14dc0fb318395fd9ff41fec86baeb1b7b3aa",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/protein_pdbqt_writer.py": {
+      "sha256": "914d25e1c2525348279216510ca347bab5cc7bf17bc232b4483f3764a9c2127b",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/protein_topology.py": {
+      "sha256": "8f4bef966623cb11821e12a20663dd02f84f884d6eb5055c38e2148bbff40256",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/small_molecule_pdbqt_writer.py": {
+      "sha256": "0cdb68a7d850270c0dcf8fca859e832ca60773121209b53080cd48f244e573ee",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/smarts_definition.py": {
+      "sha256": "5faa2cbb335173aed687f298321fa1e4faa428deccdb09e7e8a9114d96fd0a42",
+      "executable": false
+    },
+    "src/unidock_tools/utils/__init__.py": {
+      "sha256": "928e552c8997f75579eda1bbe6fe20a2b683c849f4b0ba4c6e13d0612d92ced5",
+      "executable": false
+    },
+    "src/unidock_tools/utils/logger.py": {
+      "sha256": "051d69a5a5e8308b142ee2a18cd545229a2997eeba210cd29bec89a5b7ba613c",
+      "executable": false
+    },
+    "src/unidock_tools/utils/mol_group.py": {
+      "sha256": "0fa9f7228f90b3b3021854344e492dabe3620c6201d3d5230e17787c3a0efffd",
+      "executable": false
+    },
+    "src/unidock_tools/utils/rdkit_helper.py": {
+      "sha256": "86c0a0166b54d3497b84d0408311e8039d1ec348b22982ad8f2ddd92aedafa81",
+      "executable": false
+    },
+    "src/unidock_tools/utils/read_ligand.py": {
+      "sha256": "7781b61834d8f630bfa1b19ff3fce2866cf42b62f7d08789d7ba1efde824f3d0",
+      "executable": false
+    },
+    "src/unidock_tools/utils/string.py": {
+      "sha256": "b4266ec8289187866e46817f07921d9ae081b4c8d0df393e936e4346ce768c3b",
+      "executable": false
+    }
+  },
+  "upstream_files": {
+    "Dockerfile": {
+      "sha256": "c5084ad338659ae990c95c3b9354f13372a7b152a93fa9ace76993caece58838",
+      "executable": false
+    },
+    "LICENSE": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "executable": false
+    },
+    "MCDOCK.md": {
+      "sha256": "5ae6aa0888d005556b33b8dc5832a399a210e16ba122071a3fdb0156b4e59205",
+      "executable": false
+    },
+    "README.md": {
+      "sha256": "bfffa42170b79a751d5c3c0a36459b2c73c6a07ff59ee4d2d224793add1c4024",
+      "executable": false
+    },
+    "pyproject.toml": {
+      "sha256": "9ea34e917db80ada88344a3a3908258b6348be57725881f8ae0ec63f782d07c5",
+      "executable": false
+    },
+    "src/unidock_tools/__init__.py": {
+      "sha256": "ba5309dd7a096120fe05ba713f7a75a696f2eefc42845ff92acf7cff78398566",
+      "executable": false
+    },
+    "src/unidock_tools/application/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executable": false
+    },
+    "src/unidock_tools/application/base.py": {
+      "sha256": "f53121848785e8b7759bfd51d13bf166933c6a9ac89d273432baf8472df11ea3",
+      "executable": false
+    },
+    "src/unidock_tools/application/ligandprep.py": {
+      "sha256": "85ce5234998f789f290395046d1f55a5ecbb420a070320b876870c2ed965d63a",
+      "executable": false
+    },
+    "src/unidock_tools/application/mcdock.py": {
+      "sha256": "125e764242331fb1dd64858534ffb7fa0aaeb5dc337772d1ccc9ed9531f1cda8",
+      "executable": false
+    },
+    "src/unidock_tools/application/proteinprep.py": {
+      "sha256": "1218369f53c16247238df3d33fd610d96d3fc5800d81627bdb106c7edca88da7",
+      "executable": false
+    },
+    "src/unidock_tools/application/unidock_pipeline.py": {
+      "sha256": "b42598e50b9308c9a3f2b8349690725fd727d3c8ca410186c6d2341f15f63dff",
+      "executable": false
+    },
+    "src/unidock_tools/main.py": {
+      "sha256": "4c5a8a073d709c67239310a6af0cddec5bcff60ff73ceac68d7231cacfb37deb",
+      "executable": false
+    },
+    "src/unidock_tools/modules/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executable": false
+    },
+    "src/unidock_tools/modules/confgen/__init__.py": {
+      "sha256": "d0c85847bebdca31fc657040960d4a51426432f12517733ca9d2366719366bc1",
+      "executable": false
+    },
+    "src/unidock_tools/modules/confgen/base.py": {
+      "sha256": "d08a4d178af3567165077d7c278cba07c55d3abbc1a440811dc75d42ecd87848",
+      "executable": false
+    },
+    "src/unidock_tools/modules/confgen/cdpkit.py": {
+      "sha256": "3a27b113ad87c36a4ac0122f617ea88412f0f888f677ac25ddb878be6fc68e63",
+      "executable": false
+    },
+    "src/unidock_tools/modules/confgen/confgen.py": {
+      "sha256": "8cd39a518f868118058b001d7bde10ffbe7d301d36bfed6613bc0081c34e9114",
+      "executable": false
+    },
+    "src/unidock_tools/modules/confgen/obabel.py": {
+      "sha256": "1339b8a06113bb5435a322d0202b851ec64bfc546b191a19ff018df9ecdb1faa",
+      "executable": false
+    },
+    "src/unidock_tools/modules/docking/__init__.py": {
+      "sha256": "2acd8d8de5b29ad9ad1dcdb0eaaa2cf7382fb5692363824f45f924675c8735ce",
+      "executable": false
+    },
+    "src/unidock_tools/modules/docking/metric.py": {
+      "sha256": "b21b5d1503b7b38495bdd003922cadec39551c4dbdf799ea3dd5c55a2d66a132",
+      "executable": false
+    },
+    "src/unidock_tools/modules/docking/unidock.py": {
+      "sha256": "06e64bc414225ec698375ab1b088fd269dbf83f0eebadf17ff6534b3e098b3a9",
+      "executable": false
+    },
+    "src/unidock_tools/modules/ligand_prep/__init__.py": {
+      "sha256": "63c8defc8c8f9f3b1df4e9f72c787494bc0fbc8af9fcc714461d92829d99e4ae",
+      "executable": false
+    },
+    "src/unidock_tools/modules/ligand_prep/torsion_tree.py": {
+      "sha256": "d321f5a124ffbe6675ab86072d7b1ac1c9b821e089d804e74486b3d398d06853",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/__init__.py": {
+      "sha256": "781cb42b953f6dd5a3a52beb7ed6103ef919b55174a314aaf4265daeca56d7a1",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_preprocessor_runner.py": {
+      "sha256": "cc6cc0e4df0a0e06677aebef6781baaf400be26625afb338da2a2e0e5dd6b2c0",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_standardization/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_standardization/receptor_pdb_reader.py": {
+      "sha256": "ad911595caaad601517841f74a6a49ded2c1927aef2942d94ef69f0a65cf3752",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_standardization/templates/tleap_protein_template.in": {
+      "sha256": "cba0af5a94c1d87e822f1d4bf9ccce2dbaaf7a78093bb1e56d96f53582217dac",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/amino_acid_atom_types.py": {
+      "sha256": "dabe6bbe38cd97075f60d7227d137f03f69ba669f8d9ff2f93a44a26986a0d47",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/atom_type.py": {
+      "sha256": "cced471300f16d10f0b9ab15e5078b91754f772fc33ded0ac8c59c6955809c0c",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/bin/autogrid4": {
+      "sha256": "219b8578350f83339781ca3dfac2a13344c99f1cf101e084b69ced9432a346ef",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/data/AD4.1_bound.dat": {
+      "sha256": "c015836502952422ccee4bfb2cfbda9e6d63297b5ea858a4736ab81d79174dbe",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/docking_grids_generator.py": {
+      "sha256": "ef8504e5137669d69383e4c9a1b66fd8107866b10316e8db8cb5addd1948ba8c",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/grid_parameter_file_generator.py": {
+      "sha256": "0f5d032a08176786a9ce4057d48b14dc0fb318395fd9ff41fec86baeb1b7b3aa",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/protein_pdbqt_writer.py": {
+      "sha256": "914d25e1c2525348279216510ca347bab5cc7bf17bc232b4483f3764a9c2127b",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/protein_topology.py": {
+      "sha256": "8f4bef966623cb11821e12a20663dd02f84f884d6eb5055c38e2148bbff40256",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/small_molecule_pdbqt_writer.py": {
+      "sha256": "0cdb68a7d850270c0dcf8fca859e832ca60773121209b53080cd48f244e573ee",
+      "executable": false
+    },
+    "src/unidock_tools/modules/protein_prep/receptor_topology/smarts_definition.py": {
+      "sha256": "5faa2cbb335173aed687f298321fa1e4faa428deccdb09e7e8a9114d96fd0a42",
+      "executable": false
+    },
+    "src/unidock_tools/utils/__init__.py": {
+      "sha256": "928e552c8997f75579eda1bbe6fe20a2b683c849f4b0ba4c6e13d0612d92ced5",
+      "executable": false
+    },
+    "src/unidock_tools/utils/logger.py": {
+      "sha256": "051d69a5a5e8308b142ee2a18cd545229a2997eeba210cd29bec89a5b7ba613c",
+      "executable": false
+    },
+    "src/unidock_tools/utils/mol_group.py": {
+      "sha256": "0fa9f7228f90b3b3021854344e492dabe3620c6201d3d5230e17787c3a0efffd",
+      "executable": false
+    },
+    "src/unidock_tools/utils/rdkit_helper.py": {
+      "sha256": "86c0a0166b54d3497b84d0408311e8039d1ec348b22982ad8f2ddd92aedafa81",
+      "executable": false
+    },
+    "src/unidock_tools/utils/read_ligand.py": {
+      "sha256": "7781b61834d8f630bfa1b19ff3fce2866cf42b62f7d08789d7ba1efde824f3d0",
+      "executable": false
+    },
+    "src/unidock_tools/utils/string.py": {
+      "sha256": "b4266ec8289187866e46817f07921d9ae081b4c8d0df393e936e4346ce768c3b",
+      "executable": false
+    },
+    "tests/applications/test_ligprep.py": {
+      "sha256": "b5ad30603205931e7d231cbd70d22e5aed68457ff1f9a8478cdfb7dee75e34cb",
+      "executable": false
+    },
+    "tests/applications/test_mcdock.py": {
+      "sha256": "f666979744b8caecbb456c0f8a00d7ed1c62668f8a69f21b11fb570c65ebe7d5",
+      "executable": false
+    },
+    "tests/applications/test_proprep.py": {
+      "sha256": "1897436643e9a019ee0b5a4a84ff195ba02e07b4e4aaaa03c59cd14d1f0cfbe4",
+      "executable": false
+    },
+    "tests/applications/test_unidock.py": {
+      "sha256": "c8de0c810b62694f85a1bc223458cf63423e9374b89c1d2090eb64fe27d7cf50",
+      "executable": false
+    },
+    "tests/inputs/1G9V/1G9V_ligand.sdf": {
+      "sha256": "d9e1fa323f25c85266ed15e0beab9d58a8345cb8e276dca03ccbda7a03f92ccc",
+      "executable": false
+    },
+    "tests/inputs/1G9V/1G9V_ligand_prepared.sdf": {
+      "sha256": "bea2e4feb6b7b446806050391e14f1302880aa842102eed280cc1fe7c6dacad5",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.A.map": {
+      "sha256": "305f18e8c1b0507d8886c190e0deaca198cc00f9fd550c250198cbc165766e77",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.Br.map": {
+      "sha256": "3a9dd3d7864c6ad0e8696999a8f532ceebcb5e0f289129f08ad75833485ce724",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.C.map": {
+      "sha256": "5b0559ab01fb94246c9a87632e71e36e4b8e61ac691ba56528b816bf508a0fc1",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.Ca.map": {
+      "sha256": "2342d2f8edabcd944703aaeb4f3d5a5e9ff8b76be175994e9644c3cb7a74cd01",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.Cl.map": {
+      "sha256": "ee74d38ca348da995edda1dcd2a93c6a958d930e175e973a8f01dd07700ab7ef",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.F.map": {
+      "sha256": "38969dddccfd75ee0708251501fbc63edf5d2de42df304e7eaf27fc00dc678bb",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.Fe.map": {
+      "sha256": "b39d6ee6ae8e1588a7bb43e9a3cb1d5e588426fe6991f722a60f600cce197a2f",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.G.map": {
+      "sha256": "5b0559ab01fb94246c9a87632e71e36e4b8e61ac691ba56528b816bf508a0fc1",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.GA.map": {
+      "sha256": "305f18e8c1b0507d8886c190e0deaca198cc00f9fd550c250198cbc165766e77",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.H.map": {
+      "sha256": "c20a0c8c45aa4b246a26b6cdec711fcb0f223c2eeb676dc3ed5ae0e3b94c93f4",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.HD.map": {
+      "sha256": "d61ffe30d3b184f96763555240f9799265cb9d3e11986faca414f1257d3fe490",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.HS.map": {
+      "sha256": "d61ffe30d3b184f96763555240f9799265cb9d3e11986faca414f1257d3fe490",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.I.map": {
+      "sha256": "df4e562f7478e8b9bb70a3662a4df278b9be117b482d7cae7cfdd841f455d053",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.J.map": {
+      "sha256": "5b0559ab01fb94246c9a87632e71e36e4b8e61ac691ba56528b816bf508a0fc1",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.Mg.map": {
+      "sha256": "92ae95d4f2a78ee172033a08c7d6f8f38c3371d9f9084865b00ea6fb235ae650",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.Mn.map": {
+      "sha256": "fe4e867e4170d5921ad3b99713bcf31cd54634e18fe7614726c3d121946d0e37",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.N.map": {
+      "sha256": "801c121146f4c75b77136245bb5f868a29f3b84401a92e9695b3bf2122673af3",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.NA.map": {
+      "sha256": "f7d25dc6098635ea02a662372e173207052abe94ba18610d225b45b57eeec222",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.NS.map": {
+      "sha256": "481179881efce25d7f5c256c3879317af04b80fa89ada8a158b02d219ff4e1e3",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.OA.map": {
+      "sha256": "d865dba0cb139ff8fd897225b7e932af2a3b4c1693b15856a5cdf95478a1ca1d",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.OS.map": {
+      "sha256": "d865dba0cb139ff8fd897225b7e932af2a3b4c1693b15856a5cdf95478a1ca1d",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.P.map": {
+      "sha256": "bac4aef024615b3382c78b159d57fbc40dfb79fabceb59480fb51b3a0eec4a8f",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.Q.map": {
+      "sha256": "5b0559ab01fb94246c9a87632e71e36e4b8e61ac691ba56528b816bf508a0fc1",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.S.map": {
+      "sha256": "aebf6d81a104fe9dca442fa6166c126fbfcc4c521a2cb5d589a2e11eb6246b5e",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.SA.map": {
+      "sha256": "efd3539f6da359fe8b413f4aa63fcf48ffd33779c76cd3e6375835c1355241a1",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.Z.map": {
+      "sha256": "c4d1181b5f28ac7b809d2202fdf86db49a302d8756210cd02aa32fe94e5488cb",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.Zn.map": {
+      "sha256": "8fd480f94902a1a3cd9e7987a98c95f2c6a71104ac13da1e41e60c1290ef6fc7",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.d.map": {
+      "sha256": "ecc7759bf437887f216cfa22ebf0ad549bbf328afbfb1c849494b72488c855ad",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.e.map": {
+      "sha256": "9cb2e1cfb4b43d137d29c811687fc445b5aae77de15e9719d7a2963755171e58",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.maps.fld": {
+      "sha256": "3afbf11081f89a90eba4ce7875f33626c08f5da70d5bd0c11073f4200db8b02b",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.maps.xyz": {
+      "sha256": "673f5e0fff8f2423692d9a13a92ec062430aa48a1d7d61d5d3cfe48d54858aa8",
+      "executable": false
+    },
+    "tests/inputs/1G9V/protein.pdbqt": {
+      "sha256": "42459cdda49fb9d2cb61b904340191b8495f5192213c0b06218dc42c6084a5e1",
+      "executable": false
+    },
+    "tests/inputs/Imatinib.sdf": {
+      "sha256": "222d6cbadcd59b131eeed770f721d03dc40bebb6ee0eb220e024ad633456ee62",
+      "executable": false
+    },
+    "tests/inputs/mcdock/8AJX/8AJX_ligand_confgen.sdf": {
+      "sha256": "de1882301cd814585de51aba6318ff7f6407dacb6703ac1ee2ffc4a966a41445",
+      "executable": false
+    },
+    "tests/inputs/mcdock/8AJX/8AJX_ligand_ori.sdf": {
+      "sha256": "b6c6d6262edd68ce69612598458665fde30fc3ca6e5eecca0468264a3c18fb51",
+      "executable": false
+    },
+    "tests/inputs/mcdock/8AJX/8AJX_ligand_prep.sdf": {
+      "sha256": "e471f96115910b051807c1be52e85bea594a67b7e137a92f1c10f5e4e7f2b386",
+      "executable": false
+    },
+    "tests/inputs/mcdock/8AJX/8AJX_receptor.pdb": {
+      "sha256": "a2a9af3b475921d6fe4f1485a2cf6a380918fad61af2727754ddea3cd88152dd",
+      "executable": false
+    },
+    "tests/inputs/mcdock/8AJX/docking_grid.json": {
+      "sha256": "19a3fa9e2541100d0d4d1a9e2aa5b27ded6211c7d44fb8859f9be24cc189d423",
+      "executable": false
+    },
+    "tests/inputs/protein.pdb": {
+      "sha256": "5f56c4d9f80d489bcfdd84d790ce9c318783eaa63ba318d6946b95d88b76848f",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/1bcu/docking_grid.json": {
+      "sha256": "9b0ab0c484de595e0f2090ca7ead0b68da4754cc0f666ef44138f8f50169f9e3",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/1bcu/ligand.sdf": {
+      "sha256": "5d953d2eac0cf646bd9f1dda1ef85d104605808fdbe8446c562bbc7cb0e3d414",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/1bcu/protein.pdb": {
+      "sha256": "479e485c01ce994c4ffb5cc57dbbd7e3057412df60c4598b2742f6b102a64d47",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/1gkc/docking_grid.json": {
+      "sha256": "7d925c9b6e7f00f4ad1ed56b1c52b772206efa3917393a269ea3ab9e3b3cb8a1",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/1gkc/ligand.bpf": {
+      "sha256": "027d227a21519c992e92bb5acdc20f5dcd7f265344e909c29d8c9c6a121a9749",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/1gkc/ligand.sdf": {
+      "sha256": "c56900ae94efb027064817bca74b3316c5b7d2a3ebb44c3e1eb53834e79e21ee",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/1gkc/protein.pdb": {
+      "sha256": "43838c317c30e123f7a84c3185ab46b134a83ee8fa00b0fbec76c082d36d987b",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/bigsdf/docking_grid.json": {
+      "sha256": "5457cc6a98173d0bf536ba50cb32bd731dea1e46dc23ba189d5cb611008c4213",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/bigsdf/ligand.sdf": {
+      "sha256": "e12bc9dca2c43bd9b3066489fd16aefed23ed6f3a49a4fd4f3c89957947e317c",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/bigsdf/protein.pdb": {
+      "sha256": "a7becaf987e9bc67597d539090814e800bb9e308d9592a2fd36948ddfed483c7",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/one_ligand_failed/docking_grid.json": {
+      "sha256": "b39d0c96448aab852613e58b12d23807bd4050b0aa1e8a1395c8d641b99955a3",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/one_ligand_failed/ligand.sdf": {
+      "sha256": "64db4f2b5b527e8edb43247dbece182479f3df3b3a7e262b123b72ff9e1f1d27",
+      "executable": false
+    },
+    "tests/inputs/unidock_pipeline/one_ligand_failed/protein.pdb": {
+      "sha256": "1ce1599c3326d536334d689bbe9ef9e1de5985ae0231990f4494db05bfc5d11f",
+      "executable": false
+    },
+    "tests/ut/confgen/test_confgen.py": {
+      "sha256": "0bd79f82b230cb8994b41c431585019dfd73e395e2614a64ebc2ec05ed020a24",
+      "executable": false
+    },
+    "tests/ut/dock/test_run_unidock.py": {
+      "sha256": "35c691df5d476003f4691d9dd213a0f287137bf7f6eda7cb0c3b273810077f9e",
+      "executable": false
+    },
+    "tests/ut/ligprep/test_ligand_topo.py": {
+      "sha256": "a1c4554e9e5c6f83338e721f722ab38d03f5e11d8bf6ed585ca96eebc2a47142",
+      "executable": false
+    },
+    "tests/ut/proprep/test_receptor_processor.py": {
+      "sha256": "624e76adc7269375627cdd1f2fcfde503caf07e5f3814dfbf0d0f882bdc01c92",
+      "executable": false
+    }
+  },
+  "runtime_overrides": {
+    "src/unidock_tools/modules/protein_prep/receptor_topology/bin/autogrid4": {
+      "sha256": "a854a6124ca238150c01cb7a1883ac11036c40852604d4605d221832138c90ab",
+      "executable": true,
+      "reason": "Rebuilt from supplied AutoGrid v4.2.9 source with documented legacy compatibility patch; see vendor/autogrid/PROVENANCE.json."
+    }
+  },
+  "autogrid_provenance": "vendor/autogrid/PROVENANCE.json"
+}

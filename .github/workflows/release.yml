@@ -1,0 +1,104 @@
+name: CI and PyPI release
+'on':
+  push:
+    branches:
+      - '**'
+    tags:
+      - v*
+  pull_request: null
+  workflow_dispatch: null
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build and validate distributions
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Install build tools
+        run: python -m pip install build twine packaging tomli auditwheel==6.8.2
+      - name: Build wheel from source distribution
+        run: python -m build
+      - name: Validate metadata, licences, and provenance
+        run: |-
+          python -m twine check --strict dist/*
+          python scripts/verify_release.py .
+      - name: Check release version
+        env:
+          IS_RELEASE: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python scripts/check_release.py .
+      - name: Verify portable Linux wheel
+        run: python scripts/check_platform.py dist/*.whl
+      - name: Build supplied AutoGrid source offline
+        run: |-
+          python vendor/autogrid/build.py --build-dir "$RUNNER_TEMP/autogrid-build" --output "$RUNNER_TEMP/autogrid4"
+          "$RUNNER_TEMP/autogrid4" --version
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: distributions
+          path: |-
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+  test:
+    name: Test wheel (${{ matrix.os }}, Python ${{ matrix.python }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-24.04
+        python:
+          - '3.10'
+          - '3.12'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.0.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: distributions
+          path: dist
+      - name: Install built wheel and tests
+        shell: bash
+        run: python -m pip install dist/*.whl pytest
+      - name: Test installed AutoGrid maps and ligand preparation
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        env:
+          OMP_NUM_THREADS: '4'
+        run: |-
+          python -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/test_caddforge_autogrid.py" -k all_ad4_maps -q
+          python -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/ut/ligprep/test_ligand_topo.py" "$GITHUB_WORKSPACE/tests/test_release_guard.py" "$GITHUB_WORKSPACE/tests/test_platform_guard.py" "$GITHUB_WORKSPACE/tests/test_release_smoke.py" -q
+  publish:
+    name: Publish to PyPI
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - build
+      - test
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/caddforge-unidock-tools/
+    permissions:
+      id-token: write
+    concurrency:
+      group: pypi-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: distributions
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@v1.14.2

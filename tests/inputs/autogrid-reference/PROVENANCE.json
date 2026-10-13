@@ -1,0 +1,35 @@
+{
+  "original_executable_sha256": "219b8578350f83339781ca3dfac2a13344c99f1cf101e084b69ced9432a346ef",
+  "version": "4.2.7.x.2019-07-11",
+  "public_receptor": "../1G9V/protein.pdbqt",
+  "cases": {
+    "small": {
+      "dimensions": [
+        8,
+        10,
+        12
+      ],
+      "center": [
+        5.122,
+        18.327,
+        37.332
+      ],
+      "sha256": "67cde3614b471c6fcef6ccef335ca6cfd6be56c1aa61e1405a4aa80eaed5aa29",
+      "gpf": "outlev 2\nparameter_file AD4.1_bound.dat\nnpts 8 10 12\ngridfld protein.maps.fld\nspacing 0.375 0.375 0.375\nreceptor_types A C H HD N NA OA SA\nligand_types A Br C Ca Cl F Fe G GA H HD HS I J Mg Mn N NA NS OA OS P Q S SA Z Zn\nreceptor protein.pdbqt\ngridcenter 5.122 18.327 37.332\nsmooth 0.500000\nmap protein.A.map\nmap protein.Br.map\nmap protein.C.map\nmap protein.Ca.map\nmap protein.Cl.map\nmap protein.F.map\nmap protein.Fe.map\nmap protein.G.map\nmap protein.GA.map\nmap protein.H.map\nmap protein.HD.map\nmap protein.HS.map\nmap protein.I.map\nmap protein.J.map\nmap protein.Mg.map\nmap protein.Mn.map\nmap protein.N.map\nmap protein.NA.map\nmap protein.NS.map\nmap protein.OA.map\nmap protein.OS.map\nmap protein.P.map\nmap protein.Q.map\nmap protein.S.map\nmap protein.SA.map\nmap protein.Z.map\nmap protein.Zn.map\nelecmap protein.e.map\ndsolvmap protein.d.map\ndielectric -0.145600"
+    },
+    "shifted": {
+      "dimensions": [
+        12,
+        14,
+        16
+      ],
+      "center": [
+        7.372,
+        17.577,
+        36.957
+      ],
+      "sha256": "c4fd7b652bdda06b50d5d69bcdea4e568440f7bdc27227aba662b10bb1c1bb76",
+      "gpf": "outlev 2\nparameter_file AD4.1_bound.dat\nnpts 12 14 16\ngridfld protein.maps.fld\nspacing 0.375 0.375 0.375\nreceptor_types A C H HD N NA OA SA\nligand_types A Br C Ca Cl F Fe G GA H HD HS I J Mg Mn N NA NS OA OS P Q S SA Z Zn\nreceptor protein.pdbqt\ngridcenter 7.372 17.577 36.957\nsmooth 0.500000\nmap protein.A.map\nmap protein.Br.map\nmap protein.C.map\nmap protein.Ca.map\nmap protein.Cl.map\nmap protein.F.map\nmap protein.Fe.map\nmap protein.G.map\nmap protein.GA.map\nmap protein.H.map\nmap protein.HD.map\nmap protein.HS.map\nmap protein.I.map\nmap protein.J.map\nmap protein.Mg.map\nmap protein.Mn.map\nmap protein.N.map\nmap protein.NA.map\nmap protein.NS.map\nmap protein.OA.map\nmap protein.OS.map\nmap protein.P.map\nmap protein.Q.map\nmap protein.S.map\nmap protein.SA.map\nmap protein.Z.map\nmap protein.Zn.map\nelecmap protein.e.map\ndsolvmap protein.d.map\ndielectric -0.145600"
+    }
+  }
+}
